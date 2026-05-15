@@ -1,0 +1,95 @@
+
+SELECT *
+FROM state_climate; 
+
+SELECT
+state,
+year,
+tempf,
+AVG(tempf) OVER (
+ PARTITION BY state
+ ORDER BY year
+ ) AS running_avg_temp
+FROM state_climate; 
+
+TASK 3: (remove previous query before entering this one)
+SELECT
+state,
+year,
+tempc,
+FIRST_VALUE(tempc) OVER (
+ PARTITION BY state
+ ORDER BY tempc
+ ) AS lowest_temp
+FROM state_climate;
+
+SELECT
+state,
+year,
+tempf,
+LAST_VALUE(tempf) OVER (
+ PARTITION BY state
+ ORDER BY tempc
+ RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+  ) AS highest_temp
+FROM state_climate;
+
+TASK 4: (remove previous query before entering this one)
+SELECT
+state,
+year,
+tempf,
+tempf - LAG(tempf, 1, tempf) OVER (
+  PARTITION BY state
+  ORDER BY year
+ ) AS change_in_temp
+FROM state_climate
+ORDER BY change_in_temp;
+
+SELECT
+state,
+year,
+tempf,
+RANK() OVER (
+ ORDER BY tempf ASC
+ ) AS coldest_rank
+FROM state_climate;
+
+SELECT
+state,
+year,
+tempf,
+RANK() OVER (
+ ORDER BY tempf ASC
+) AS coldest_rank
+FROM state_climate;
+
+SELECT
+state,
+year,
+tempf,
+RANK() OVER (
+ PARTITION BY state
+ ORDER BY tempf DESC
+ ) AS warmest_rank
+FROM state_climate;
+
+SELECT
+state,
+year,
+tempf,
+NTILE(4) OVER (
+  PARTITION BY state
+  ORDER BY tempf
+) AS temp_quartile
+FROM state_climate;
+
+SELECT
+state,
+year,
+tempf,
+NTILE(5) OVER (
+  PARTITION BY state
+  ORDER BY tempf
+) AS temp_quartile
+FROM state_climate;
